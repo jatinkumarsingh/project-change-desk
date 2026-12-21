@@ -28,7 +28,7 @@ export default async function AdminOrgPage() {
         title="Organisation settings"
         description="Branding, approval rules, and metadata for your tenant."
       />
-      <div className="rounded-md border border-border bg-surface p-6 shadow-card">
+      <div className="surface-card max-w-2xl rounded-xl p-6">
         <OrgForm
           initial={{
             name: org.name,

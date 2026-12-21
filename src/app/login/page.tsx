@@ -3,22 +3,14 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Loader2,
-  ArrowRight,
-  Sparkles,
-  ShieldCheck,
-  Zap,
-  Users,
-} from "lucide-react";
+import { EdgeBeam } from "@/components/motion/edge-beam";
+import { FadeIn, FadeInItem, FadeInStagger } from "@/components/motion/fade-in";
 import { cn } from "@/lib/cn";
-import { Aurora } from "@/components/motion/aurora";
-import { FadeIn, FadeInStagger, FadeInItem } from "@/components/motion/fade-in";
-import { Magnetic } from "@/components/motion/magnetic-button";
 
 const DEMO_ACCOUNTS = [
   { email: "designer@alpha.test", label: "Designer", org: "Alpha", color: "#0f766e" },
@@ -28,6 +20,14 @@ const DEMO_ACCOUNTS = [
   { email: "designer@beta.test", label: "Designer", org: "Beta", color: "#b45309" },
   { email: "reviewer@beta.test", label: "Reviewer", org: "Beta", color: "#b45309" },
   { email: "admin@beta.test", label: "Admin", org: "Beta", color: "#b45309" },
+];
+
+// How the product works: shown as a bordered grid on the landing
+const STEPS = [
+  { n: "01", title: "Upload", body: "Drop a revised brief as plain text or PDF. Every upload becomes an immutable version." },
+  { n: "02", title: "Compare", body: "The model extracts each changed field with the exact sentence it came from." },
+  { n: "03", title: "Review", body: "Reviewers approve or reject line by line. Every decision lands in the audit log." },
+  { n: "04", title: "Notify", body: "Affected departments are alerted, and only see changes that have been cleared." },
 ];
 
 export default function LoginPage() {
@@ -41,11 +41,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    const res = await signIn("credentials", { email, password, redirect: false });
     setLoading(false);
     if (res?.error) {
       setError("Invalid email or password");
@@ -56,67 +52,110 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen grid lg:grid-cols-[1.05fr_1fr] overflow-hidden">
-      <Aurora intensity="md" />
+    <div className="relative min-h-screen overflow-hidden bg-bg">
+      {/* Vercel-style guide rails and a single, quiet top light */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-[520px] [background:radial-gradient(50%_60%_at_30%_0%,rgba(255,255,255,0.07),transparent_70%)]" />
+        {/* Whitish light drop: a soft angled cone falling from the top */}
+        <div className="absolute -top-[10%] left-[8%] h-[115%] w-[55%] origin-top -rotate-[18deg] blur-2xl [background:conic-gradient(from_180deg_at_50%_0%,transparent_165deg,rgba(255,255,255,0.14)_175deg,rgba(255,255,255,0.28)_180deg,rgba(255,255,255,0.14)_185deg,transparent_195deg)] [mask-image:linear-gradient(to_bottom,#000_10%,transparent_85%)]" />
+        <div className="absolute -top-40 left-[18%] h-80 w-[34rem] rounded-full bg-white/[0.12] blur-[90px]" />
+        <div className="mx-auto h-full max-w-[1240px] border-x border-dashed border-white/[0.06]" />
+      </div>
 
-      {/* Left: form */}
-      <div className="relative z-10 flex items-center justify-center px-6 py-10 lg:px-16">
-        <FadeInStagger className="w-full max-w-sm" stagger={0.055} delay={0.05}>
-          <FadeInItem className="mb-10 flex items-center gap-2.5">
-            <motion.span
-              initial={{ scale: 0.6, opacity: 0, rotate: -12 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              aria-hidden
-              className="flex h-9 w-9 items-center justify-center rounded-md text-sm font-bold text-white shadow-[0_6px_24px_-4px_var(--brand-glow)]"
-              style={{ background: "var(--brand)" }}
-            >
-              P
-            </motion.span>
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight">Project Change Desk</span>
-              <span className="text-[10px] uppercase tracking-wider text-ink-subtle">
-                AI-assisted change management
-              </span>
+      {/* Top bar */}
+      <header className="relative z-10 border-b border-white/[0.06]">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6 lg:px-10">
+          <div className="flex items-center gap-2.5">
+            <LogoMark />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">Change Desk</span>
+          </div>
+          <span className="hidden items-center gap-2 text-[13px] text-ink-muted sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" />
+            Demo environment
+          </span>
+        </div>
+      </header>
+
+      <div className="relative z-10 mx-auto grid max-w-[1240px] items-center gap-14 px-6 py-14 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[1fr_420px] lg:px-10 lg:py-16">
+        {/* Hero */}
+        <div className="hidden min-w-0 lg:block">
+          <FadeInStagger stagger={0.08} delay={0.05}>
+            <FadeInItem>
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-ink-subtle">
+                Change management for project briefs
+              </p>
+            </FadeInItem>
+            <FadeInItem>
+              <h1 className="mt-5 max-w-[640px] text-[64px] font-semibold leading-[1] tracking-[-0.055em] text-white xl:text-[72px]">
+                Every change, reviewed before it ships.
+              </h1>
+            </FadeInItem>
+            <FadeInItem>
+              <p className="mt-6 max-w-[520px] text-[18px] leading-[1.55] text-ink-muted">
+                Upload a revised brief and get a structured list of what changed, with evidence.
+                Your reviewers sign off, and the right teams hear about it.
+              </p>
+            </FadeInItem>
+          </FadeInStagger>
+
+          <FadeIn delay={0.35} className="relative mt-14">
+            <div className="grid grid-cols-2 border-l border-t border-white/[0.08]">
+              {STEPS.map((s) => (
+                <div
+                  key={s.n}
+                  className="group relative border-b border-r border-white/[0.08] p-6 transition-colors duration-300 hover:bg-white/[0.02]"
+                >
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-[12px] text-ink-subtle">{s.n}</span>
+                    <h3 className="text-[15px] font-medium tracking-[-0.01em] text-ink">{s.title}</h3>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-muted">{s.body}</p>
+                </div>
+              ))}
             </div>
-          </FadeInItem>
+            <Crosshair className="-left-[5px] -top-[5px]" />
+            <Crosshair className="-bottom-[5px] -right-[5px]" />
+          </FadeIn>
+        </div>
 
-          <FadeInItem>
-            <h1 className="text-[32px] font-semibold tracking-tightest leading-[1.05]">
-              Welcome back.
+        {/* Form */}
+        <FadeIn delay={0.15} y={12} className="w-full">
+          <div className="mb-8 lg:hidden">
+            <h1 className="text-[36px] font-semibold leading-[1.05] tracking-[-0.045em] text-white">
+              Every change, reviewed before it ships.
             </h1>
-            <p className="mt-2 text-sm text-ink-muted">
-              Sign in to continue, or pick a demo account below.
-            </p>
-          </FadeInItem>
+          </div>
 
-          <FadeInItem className="mt-7">
-            <form onSubmit={submit} className="space-y-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </div>
-              <Magnetic className="w-full" strength={0.15}>
+          <EdgeBeam radius={16} duration={5}>
+            <div className="rounded-2xl border border-border bg-surface p-7 shadow-float">
+              <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-ink">Log in to your workspace</h2>
+              <p className="mt-1 text-[13px] text-ink-muted">Sign in, or pick a demo account below.</p>
+
+              <form onSubmit={submit} className="mt-6 space-y-3.5">
+                <div className="space-y-1.5">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoComplete="email"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                  />
+                </div>
                 <Button
                   type="submit"
                   disabled={loading}
@@ -130,187 +169,94 @@ export default function LoginPage() {
                     )
                   }
                 >
-                  {loading ? "Signing in" : "Sign in"}
+                  {loading ? "Signing in" : "Continue"}
                 </Button>
-              </Magnetic>
 
-              {error && (
-                <motion.p
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400"
-                >
-                  {error}
-                </motion.p>
-              )}
-            </form>
-          </FadeInItem>
-
-          <FadeInItem className="relative my-8">
-            <div className="hairline" />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg px-3 text-[10px] uppercase tracking-wider text-ink-subtle">
-              Demo accounts
-            </span>
-          </FadeInItem>
-
-          <FadeInItem>
-            <p className="mb-3 text-[11px] text-ink-muted">
-              All demo accounts use password{" "}
-              <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[11px] text-ink">
-                demo1234
-              </code>
-              . Click any account to prefill.
-            </p>
-          </FadeInItem>
-
-          <FadeInStagger className="grid grid-cols-2 gap-1.5" stagger={0.025} delay={0.1}>
-            {DEMO_ACCOUNTS.map((a) => (
-              <FadeInItem key={a.email} y={6}>
-                <motion.button
-                  type="button"
-                  onClick={() => setEmail(a.email)}
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                  className={cn(
-                    "group w-full flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-2 text-left transition-all duration-250",
-                    "hover:border-border-strong hover:shadow-card",
-                    email === a.email && "border-[var(--brand)] shadow-focus-brand",
+                <AnimatePresence>
+                  {error && (
+                    <motion.p
+                      role="alert"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="overflow-hidden rounded-md border border-danger/25 bg-danger/10 px-3 py-2 text-xs text-[#ff8b8b]"
+                    >
+                      {error}
+                    </motion.p>
                   )}
-                >
-                  <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white"
-                    style={{ background: a.color }}
-                    aria-hidden
-                  >
-                    {a.org[0]}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-medium text-ink leading-tight">
-                      {a.org} {a.label}
-                    </span>
-                    <span className="block truncate text-[10px] text-ink-subtle font-mono">
-                      {a.email}
-                    </span>
-                  </span>
-                </motion.button>
-              </FadeInItem>
-            ))}
-          </FadeInStagger>
-        </FadeInStagger>
-      </div>
+                </AnimatePresence>
+              </form>
 
-      {/* Right: hero panel */}
-      <div className="relative hidden lg:block overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(135deg, #042f2e 0%, #064e3b 40%, #0a2540 100%)",
-          }}
-        />
-        {/* Animated grid pattern */}
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 opacity-25"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.25 }}
-          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-            maskImage:
-              "radial-gradient(70% 50% at 60% 40%, black 0%, transparent 70%)",
-            WebkitMaskImage:
-              "radial-gradient(70% 50% at 60% 40%, black 0%, transparent 70%)",
-          }}
-        />
-        {/* Drifting color blobs */}
-        <motion.div
-          aria-hidden
-          className="absolute h-[70%] w-[70%] rounded-full blur-3xl"
-          style={{ background: "rgba(45, 212, 191, 0.25)", left: "60%", top: "20%" }}
-          animate={{ x: ["0%", "-10%", "5%", "0%"], y: ["0%", "15%", "-10%", "0%"] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden
-          className="absolute h-[60%] w-[60%] rounded-full blur-3xl"
-          style={{ background: "rgba(99, 102, 241, 0.2)", left: "20%", top: "60%" }}
-          animate={{ x: ["0%", "15%", "-10%", "0%"], y: ["0%", "-10%", "10%", "0%"] }}
-          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-
-        {/* Content */}
-        <div className="relative z-10 flex h-full flex-col justify-between p-14 text-white">
-          <FadeIn delay={0.1}>
-            <span className="glass inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium tracking-wide text-white/80">
-              <Sparkles className="h-3 w-3" />
-              Powered by Groq · openai/gpt-oss-120b
-            </span>
-          </FadeIn>
-
-          <FadeInStagger stagger={0.1} delay={0.25}>
-            <FadeInItem>
-              <h2 className="text-5xl font-semibold tracking-tightest leading-[1] bg-gradient-to-br from-white via-white to-white/60 bg-clip-text text-transparent">
-                Every change,
-                <br />
-                reviewed before
-                <br />
-                it ships.
-              </h2>
-            </FadeInItem>
-            <FadeInItem>
-              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
-                Upload a revised brief. The LLM extracts structured changes with
-                verbatim evidence. Reviewers approve or reject with full history.
-                Marketing never sees unapproved specs.
-              </p>
-            </FadeInItem>
-
-            <FadeInItem>
-              <div className="mt-10 grid grid-cols-3 gap-4 text-xs">
-                <Feature
-                  icon={<ShieldCheck className="h-3.5 w-3.5" />}
-                  label="Multi-tenant"
-                  value="2 orgs"
-                />
-                <Feature
-                  icon={<Zap className="h-3.5 w-3.5" />}
-                  label="Latency"
-                  value="~1.1s"
-                />
-                <Feature
-                  icon={<Users className="h-3.5 w-3.5" />}
-                  label="Roles"
-                  value="4 tiers"
-                />
+              <div className="relative my-6 flex items-center gap-3">
+                <div className="hairline" />
+                <span className="shrink-0 text-[11px] text-ink-subtle">Demo accounts</span>
+                <div className="hairline" />
               </div>
-            </FadeInItem>
-          </FadeInStagger>
-        </div>
+
+              <p className="mb-3 text-xs text-ink-muted">
+                Password{" "}
+                <code className="rounded border border-border bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                  demo1234
+                </code>{" "}
+                for all. Click to prefill.
+              </p>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {DEMO_ACCOUNTS.map((a) => {
+                  const selected = email === a.email;
+                  return (
+                    <button
+                      key={a.email}
+                      type="button"
+                      onClick={() => setEmail(a.email)}
+                      aria-pressed={selected}
+                      className={cn(
+                        "group relative flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-[border-color,background-color,transform] duration-150 active:scale-[0.98]",
+                        selected
+                          ? "border-[color-mix(in_oklab,var(--brand-ink)_55%,transparent)] bg-[var(--brand-soft)]"
+                          : "border-border bg-white/[0.02] hover:border-border-strong hover:bg-white/[0.04]",
+                      )}
+                    >
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                        style={{ background: a.color }}
+                        aria-hidden
+                      >
+                        {a.org[0]}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-medium leading-tight text-ink">
+                          {a.org} {a.label}
+                        </span>
+                        <span className="block truncate font-mono text-[10.5px] text-ink-subtle">{a.email}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </EdgeBeam>
+        </FadeIn>
       </div>
     </div>
   );
 }
 
-function Feature({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
+function Crosshair({ className }: { className?: string }) {
   return (
-    <div className="glass rounded-lg border border-white/10 p-3">
-      <div className="flex items-center gap-1.5 text-white/60">
-        {icon}
-        <span className="text-[10px] uppercase tracking-wider">{label}</span>
-      </div>
-      <p className="mt-1.5 text-sm font-semibold tracking-tight text-white">{value}</p>
-    </div>
+    <span aria-hidden className={cn("pointer-events-none absolute h-[11px] w-[11px]", className)}>
+      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-ink-muted" />
+      <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-ink-muted" />
+    </span>
+  );
+}
+
+function LogoMark() {
+  // Two offset strokes: a "before" and an "after" version
+  return (
+    <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" className="text-white">
+      <rect x="3" y="3" width="12" height="12" rx="2.5" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.75" />
+      <rect x="9" y="9" width="12" height="12" rx="2.5" fill="currentColor" />
+    </svg>
   );
 }

@@ -30,14 +30,14 @@ export default async function UploadPage({
         breadcrumb={
           <Link
             href={`/projects/${project.id}`}
-            className="inline-flex items-center gap-1 hover:text-ink"
+            className="group inline-flex items-center gap-1 rounded-md py-1 pr-2 text-ink-muted transition-colors hover:text-ink"
           >
             <ChevronLeft className="h-3 w-3" />
             {project.name}
           </Link>
         }
       />
-      <div className="rounded-md border border-border bg-surface p-6 shadow-card">
+      <div className="surface-card rounded-xl p-6">
         <UploadForm projectId={project.id} />
       </div>
     </div>

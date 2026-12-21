@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { getTheme } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,9 +10,16 @@ export const metadata: Metadata = {
   description: "AI-assisted change management for real-estate project briefs",
 };
 
-function hexToSoft(hex: string, alpha = 0.08): string {
+export const viewport: Viewport = {
+  themeColor: "#08090a",
+  colorScheme: "dark",
+};
+
+const DEFAULT_BRAND = "#5e6ad2";
+
+function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace("#", "");
-  if (clean.length !== 6) return `rgba(15,118,110,${alpha})`;
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return `rgba(94, 106, 210, ${alpha})`;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
@@ -21,32 +27,28 @@ function hexToSoft(hex: string, alpha = 0.08): string {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [session, theme] = await Promise.all([auth(), getTheme()]);
-  let brand = theme === "dark" ? "#2dd4bf" : "#0f766e";
+  const session = await auth();
+  let brand = DEFAULT_BRAND;
   if (session?.user?.orgId) {
     const org = await prisma.organisation.findUnique({
       where: { id: session.user.orgId },
       select: { brandingPrimary: true },
     });
-    if (org?.brandingPrimary) brand = org.brandingPrimary;
+    if (org?.brandingPrimary && /^#[0-9a-f]{6}$/i.test(org.brandingPrimary)) {
+      brand = org.brandingPrimary;
+    }
   }
-  const brandSoft = hexToSoft(brand, theme === "dark" ? 0.14 : 0.1);
-  const brandGlow = hexToSoft(brand, 0.4);
 
   const cssVars = {
     ["--brand" as string]: brand,
-    ["--brand-soft" as string]: brandSoft,
-    ["--brand-glow" as string]: brandGlow,
+    ["--brand-soft" as string]: hexToRgba(brand, 0.14),
+    ["--brand-glow" as string]: hexToRgba(brand, 0.45),
   } as React.CSSProperties;
 
   return (
-    <html
-      lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${theme === "dark" ? "dark" : ""}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`dark ${GeistSans.variable} ${GeistMono.variable}`}>
       <body style={cssVars} className="font-sans antialiased">
-        <div className="relative z-10">{children}</div>
+        {children}
       </body>
     </html>
   );

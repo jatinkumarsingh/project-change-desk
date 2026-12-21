@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui/page-header";
 import { DeptBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { cn } from "@/lib/cn";
+import { ChipGroup } from "@/components/ui/chip-group";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const DEPARTMENTS = ["MARKETING", "SALES", "OPERATIONS", "DESIGN", "OTHER"];
@@ -48,23 +48,19 @@ export default async function ApprovedFeed({
         description={`${items.length} approved change${items.length === 1 ? "" : "s"} visible across your organisation.`}
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
-          Department
-        </span>
-        <Chip href="/approved" active={!sp.department}>
-          All
-        </Chip>
-        {DEPARTMENTS.map((d) => (
-          <Chip
-            key={d}
-            href={`/approved?department=${d}`}
-            active={sp.department === d}
-          >
-            {d}
-          </Chip>
-        ))}
-      </div>
+      <ChipGroup
+        id="approved-dept"
+        label="Department"
+        className="mb-6"
+        items={[
+          { href: "/approved", label: "All", active: !sp.department },
+          ...DEPARTMENTS.map((d) => ({
+            href: `/approved?department=${d}`,
+            label: d.charAt(0) + d.slice(1).toLowerCase(),
+            active: sp.department === d,
+          })),
+        ]}
+      />
 
       {items.length === 0 ? (
         <EmptyState
@@ -77,23 +73,23 @@ export default async function ApprovedFeed({
           }
         />
       ) : (
-        <div className="divide-y divide-border rounded-md border border-border bg-surface shadow-card">
+        <div className="surface-card divide-y divide-border overflow-hidden rounded-xl">
           {items.map((i) => (
             <Link
               key={i.id}
               href={`/projects/${i.diff.project.id}/diffs/${i.diff.id}`}
-              className="group block px-4 py-3.5 transition-colors hover:bg-subtle"
+              className="group relative block px-4 py-3.5 transition-colors duration-150 hover:bg-white/[0.03]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-ink">
+                    <span className="font-mono text-[13px] font-medium text-ink">
                       {i.field}
                     </span>
                     <DeptBadge dept={i.affectedDepartment} />
                   </div>
                   <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm">
-                    <span className="text-ink-muted line-through decoration-ink-subtle/50">
+                    <span className="text-ink-muted line-through decoration-ink-subtle/60">
                       {i.oldValue}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-ink-subtle" />
@@ -108,7 +104,7 @@ export default async function ApprovedFeed({
                   <p className="text-xs font-medium text-ink">
                     {i.diff.project.name}
                   </p>
-                  <p className="font-mono text-[11px] text-ink-subtle">
+                  <p className="mt-0.5 font-mono text-[11px] text-ink-subtle">
                     v{i.diff.oldVersion.versionNumber}→v{i.diff.newVersion.versionNumber}
                   </p>
                   <p className="mt-0.5 text-[11px] text-ink-subtle">
@@ -124,29 +120,5 @@ export default async function ApprovedFeed({
         </div>
       )}
     </div>
-  );
-}
-
-function Chip({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "inline-flex h-7 items-center rounded-md border px-2.5 text-[11px] font-medium transition-colors",
-        active
-          ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
-          : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink",
-      )}
-    >
-      {children}
-    </Link>
   );
 }

@@ -15,18 +15,12 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("mb-6", className)}>
+    <section className={cn("mb-10", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex items-center justify-between gap-4">
+        <div className="mb-3.5 flex items-end justify-between gap-4">
           <div>
-            {title && (
-              <h2 className="text-sm font-semibold tracking-tight text-ink">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
-            )}
+            {title && <h2 className="text-[13px] font-medium tracking-tight text-ink">{title}</h2>}
+            {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>

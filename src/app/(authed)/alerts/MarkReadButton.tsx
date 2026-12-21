@@ -19,7 +19,7 @@ export default function MarkReadButton({ alertId }: { alertId: string }) {
     <button
       onClick={mark}
       disabled={busy}
-      className="inline-flex items-center gap-1 rounded text-xs text-ink-muted transition-colors hover:text-ink disabled:opacity-50"
+      className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs text-ink-muted transition-colors hover:bg-white/[0.05] hover:text-ink disabled:opacity-50"
     >
       {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
       Mark read

@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { ArrowRight, FilePlus2, Clock } from "lucide-react";
-import * as React from "react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowUpRight, FileText, GitCompareArrows } from "lucide-react";
+import { SpotlightCard } from "@/components/motion/spotlight-card";
 
 type Project = {
   id: string;
@@ -15,66 +13,40 @@ type Project = {
 };
 
 export function ProjectCard({ project }: { project: Project }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const smx = useSpring(mx, { stiffness: 220, damping: 20 });
-  const smy = useSpring(my, { stiffness: 220, damping: 20 });
-
-  function onMove(e: React.MouseEvent<HTMLDivElement>) {
-    const r = ref.current?.getBoundingClientRect();
-    if (!r) return;
-    mx.set(((e.clientX - r.left) / r.width) * 100);
-    my.set(((e.clientY - r.top) / r.height) * 100);
-  }
-
+  const latest = project.versions[0]?.versionNumber;
   return (
-    <Link href={`/projects/${project.id}`} className="block">
-      <motion.div
-        ref={ref}
-        onMouseMove={onMove}
-        whileHover={{ y: -3 }}
-        transition={{ type: "spring", stiffness: 380, damping: 26 }}
-        className="group relative overflow-hidden rounded-md border border-border bg-surface p-4 shadow-card transition-colors duration-250 hover:border-border-strong hover:shadow-pop"
-      >
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-400 group-hover:opacity-100"
-          style={{
-            background: `radial-gradient(circle 240px at ${smx.get()}% ${smy.get()}%, var(--brand-soft), transparent 60%)`,
-          }}
-        />
-        <div className="relative flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-ink">
-              {project.name}
-            </p>
-            <p className="mt-0.5 text-[11px] text-ink-subtle">
-              Created{" "}
-              {new Date(project.createdAt).toLocaleDateString(undefined, {
-                month: "short",
-                day: "numeric",
-              })}
-            </p>
-          </div>
-          <ArrowRight className="h-4 w-4 shrink-0 translate-x-0 text-ink-subtle transition-transform duration-250 group-hover:translate-x-0.5 group-hover:text-ink" />
+    <Link href={`/projects/${project.id}`} className="group block h-full rounded-xl">
+      <SpotlightCard className="flex h-full flex-col p-4 transition-transform duration-250 ease-spring group-hover:-translate-y-0.5">
+        <div className="flex items-start justify-between gap-3">
+          <span
+            aria-hidden
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-[13px] font-semibold text-ink"
+          >
+            {project.name[0]}
+          </span>
+          <ArrowUpRight className="h-4 w-4 text-ink-subtle opacity-0 transition-all duration-250 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100" />
         </div>
-        <div className="relative mt-4 flex items-center gap-3 text-[11px] text-ink-muted">
-          <span className="inline-flex items-center gap-1">
-            <FilePlus2 className="h-3 w-3" />
-            {project._count.versions} version{project._count.versions === 1 ? "" : "s"}
+        <p className="mt-4 truncate text-sm font-medium tracking-tight text-ink">{project.name}</p>
+        <p className="mt-0.5 text-xs text-ink-subtle">
+          Created{" "}
+          {new Date(project.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+        </p>
+        <div className="mt-4 flex items-center gap-3 border-t border-border pt-3 text-xs text-ink-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <FileText className="h-3.5 w-3.5 text-ink-subtle" />
+            {project._count.versions}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {project._count.diffs} diff{project._count.diffs === 1 ? "" : "s"}
+          <span className="inline-flex items-center gap-1.5">
+            <GitCompareArrows className="h-3.5 w-3.5 text-ink-subtle" />
+            {project._count.diffs}
           </span>
-          {project.versions[0] && (
-            <Badge tone="brand" className="ml-auto">
-              v{project.versions[0].versionNumber}
-            </Badge>
+          {latest !== undefined && (
+            <span className="ml-auto rounded-md border border-border bg-white/[0.03] px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">
+              v{latest}
+            </span>
           )}
         </div>
-      </motion.div>
+      </SpotlightCard>
     </Link>
   );
 }

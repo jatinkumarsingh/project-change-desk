@@ -8,6 +8,7 @@ import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BorderBeam } from "@/components/motion/border-beam";
 import {
   ChevronLeft,
   Upload,
@@ -56,7 +57,7 @@ export default async function ProjectPage({
         title={project.name}
         description={`${project.versions.length} version${project.versions.length === 1 ? "" : "s"} · ${project.diffs.length} diff${project.diffs.length === 1 ? "" : "s"}`}
         breadcrumb={
-          <Link href="/dashboard" className="inline-flex items-center gap-1 hover:text-ink">
+          <Link href="/dashboard" className="group inline-flex items-center gap-1 rounded-md py-1 pr-2 text-ink-muted transition-colors hover:text-ink">
             <ChevronLeft className="h-3 w-3" />
             Dashboard
           </Link>
@@ -75,13 +76,20 @@ export default async function ProjectPage({
         <Section
           title={
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--brand)]" />
+              <Sparkles className="h-3.5 w-3.5 text-[var(--brand-ink)]" />
               Run AI comparison
             </span>
           }
           description="Pick two versions. The AI extracts structured changes with verbatim evidence."
         >
-          <div className="rounded-md border border-border bg-surface p-4 shadow-card">
+          <BorderBeam className="rounded-xl" duration={10}>
+          <div className="surface-card relative overflow-hidden rounded-xl p-5">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{ background: "radial-gradient(60% 120% at 100% 0%, var(--brand-soft), transparent 60%)" }}
+            />
+            <div className="relative">
             <RunDiffForm
               projectId={project.id}
               versions={project.versions.map((v) => ({
@@ -89,7 +97,9 @@ export default async function ProjectPage({
                 versionNumber: v.versionNumber,
               }))}
             />
+            </div>
           </div>
+          </BorderBeam>
         </Section>
       )}
 
@@ -112,16 +122,16 @@ export default async function ProjectPage({
             }
           />
         ) : (
-          <div className="divide-y divide-border rounded-md border border-border bg-surface shadow-card">
+          <div className="surface-card divide-y divide-border overflow-hidden rounded-xl">
             {project.versions.map((v) => (
-              <details key={v.id} className="group px-4 py-3">
-                <summary className="flex items-center gap-3">
-                  <Badge tone="brand" className="font-mono normal-case tracking-normal">
+              <details key={v.id} className="group">
+                <summary className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03]">
+                  <Badge tone="brand" className="font-mono">
                     v{v.versionNumber}
                   </Badge>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink font-mono">{v.filename}</p>
-                    <p className="mt-0.5 flex items-center gap-3 text-[11px] text-ink-subtle">
+                    <p className="truncate font-mono text-[13px] text-ink">{v.filename}</p>
+                    <p className="mt-0.5 flex items-center gap-3 text-xs text-ink-subtle">
                       <span className="inline-flex items-center gap-1">
                         <UserIcon className="h-3 w-3" />
                         {v.uploadedBy.name}
@@ -137,9 +147,9 @@ export default async function ProjectPage({
                       </span>
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-subtle transition-transform group-open:rotate-90" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-ink-subtle transition-transform duration-200 group-open:rotate-90" />
                 </summary>
-                <pre className="mt-3 overflow-x-auto rounded-md bg-subtle p-3 text-xs text-ink font-mono leading-relaxed">
+                <pre className="mx-4 mb-4 max-h-80 overflow-auto rounded-lg border border-border bg-black/30 p-4 font-mono text-xs leading-relaxed text-ink-muted">
                   {v.content}
                 </pre>
               </details>
@@ -161,19 +171,19 @@ export default async function ProjectPage({
             }
           />
         ) : (
-          <div className="divide-y divide-border rounded-md border border-border bg-surface shadow-card">
+          <div className="surface-card divide-y divide-border overflow-hidden rounded-xl">
             {project.diffs.map((d) => (
               <Link
                 key={d.id}
                 href={`/projects/${project.id}/diffs/${d.id}`}
-                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-subtle"
+                className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-white/[0.03]"
               >
                 <div className="flex items-center gap-1.5 font-mono text-sm">
-                  <span className="rounded bg-subtle px-1.5 py-0.5 text-[11px]">
+                  <span className="rounded-md border border-border bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-ink-muted">
                     v{d.oldVersion.versionNumber}
                   </span>
                   <ChevronRight className="h-3 w-3 text-ink-subtle" />
-                  <span className="rounded bg-[var(--brand-soft)] px-1.5 py-0.5 text-[11px] text-[var(--brand)]">
+                  <span className="rounded-md border border-border bg-[var(--brand-soft)] px-1.5 py-0.5 text-[11px] text-[var(--brand-ink)]">
                     v{d.newVersion.versionNumber}
                   </span>
                 </div>
@@ -182,9 +192,9 @@ export default async function ProjectPage({
                   {d._count.items} change{d._count.items === 1 ? "" : "s"}
                 </span>
                 {d.errorMessage && (
-                  <span className="truncate text-xs text-rose-600">{d.errorMessage}</span>
+                  <span className="truncate text-xs text-[#ff8b8b]">{d.errorMessage}</span>
                 )}
-                <span className="ml-auto text-[11px] text-ink-subtle">
+                <span className="ml-auto text-xs text-ink-subtle">
                   {new Date(d.createdAt).toLocaleDateString(undefined, {
                     month: "short",
                     day: "numeric",

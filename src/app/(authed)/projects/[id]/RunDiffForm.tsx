@@ -53,7 +53,7 @@ export default function RunDiffForm({
         </Select>
       </div>
 
-      <ArrowRight className="mb-2 h-4 w-4 text-ink-subtle" />
+      <ArrowRight className="mb-2.5 h-4 w-4 text-ink-subtle" />
 
       <div className="space-y-1.5">
         <Label htmlFor="new-v">New version</Label>
@@ -71,7 +71,7 @@ export default function RunDiffForm({
       >
         {busy ? "Analyzing" : "Run AI comparison"}
       </Button>
-      {err && <span className="text-xs text-rose-600 self-center">{err}</span>}
+      {err && <span role="alert" className="self-center text-xs text-[#ff8b8b]">{err}</span>}
     </form>
   );
 }

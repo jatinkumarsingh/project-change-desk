@@ -32,13 +32,17 @@ export default function NewProjectForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-md border border-border bg-surface p-3 shadow-card">
-      <div className="flex gap-2 items-center">
+    <form onSubmit={submit} className="surface-card rounded-xl p-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label htmlFor="new-project" className="sr-only">
+          Project name
+        </label>
         <Input
+          id="new-project"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Project name, e.g. Cedar Heights"
-          className="flex-1"
+          placeholder="New project name, e.g. Cedar Heights"
+          className="flex-1 border-transparent bg-transparent shadow-none hover:border-transparent focus:bg-white/[0.03]"
         />
         <Button
           type="submit"
@@ -48,7 +52,11 @@ export default function NewProjectForm() {
           {busy ? "Creating" : "Create project"}
         </Button>
       </div>
-      {err && <p className="mt-2 text-xs text-rose-600">{err}</p>}
+      {err && (
+        <p role="alert" className="px-3 pb-1 pt-2 text-xs text-[#ff8b8b]">
+          {err}
+        </p>
+      )}
     </form>
   );
 }

@@ -35,6 +35,7 @@ export default function DecisionButtons({ itemId }: { itemId: string }) {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="Optional comment for the audit trail"
+        aria-label="Decision comment"
         className="min-w-0 flex-1 basis-56"
       />
       <Button
@@ -69,7 +70,7 @@ export default function DecisionButtons({ itemId }: { itemId: string }) {
       >
         Reject
       </Button>
-      {err && <span className="basis-full text-xs text-rose-600">{err}</span>}
+      {err && <span role="alert" className="basis-full text-xs text-[#ff8b8b]">{err}</span>}
     </div>
   );
 }

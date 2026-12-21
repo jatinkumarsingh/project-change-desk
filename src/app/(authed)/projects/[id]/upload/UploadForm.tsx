@@ -52,20 +52,33 @@ export default function UploadForm({ projectId }: { projectId: string }) {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Choose a file to upload"
         className={cn(
-          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-6 py-12 text-center transition-all",
+          "group relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed px-6 py-14 text-center transition-all duration-250",
           dragging
-            ? "border-[var(--brand)] bg-[var(--brand-soft)]"
-            : "border-border bg-subtle/40 hover:border-border-strong hover:bg-subtle/80",
+            ? "scale-[1.01] border-[var(--brand-ink)] bg-[var(--brand-soft)]"
+            : "border-border-strong bg-white/[0.015] hover:border-[color-mix(in_oklab,var(--brand-ink)_50%,transparent)] hover:bg-white/[0.03]",
         )}
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-surface text-ink-muted shadow-card">
+        <div
+          aria-hidden
+          className="bg-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_50%_70%_at_50%_50%,#000,transparent)]"
+        />
+        <div className="surface-card relative mb-1 flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted transition-transform duration-250 ease-spring group-hover:-translate-y-1 group-hover:text-ink">
           <Upload className="h-5 w-5" />
         </div>
-        <p className="text-sm font-medium text-ink">
+        <p className="relative text-sm font-medium text-ink">
           {dragging ? "Drop to upload" : "Drop a file or click to browse"}
         </p>
-        <p className="text-xs text-ink-subtle">
+        <p className="relative text-xs text-ink-subtle">
           Supports .txt and text-based .pdf · max 2 MB
         </p>
         <input
@@ -78,8 +91,8 @@ export default function UploadForm({ projectId }: { projectId: string }) {
       </div>
 
       {file && (
-        <div className="flex items-center gap-3 rounded-md border border-border bg-surface p-3 shadow-card">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-subtle text-ink-muted">
+        <div className="surface-card flex items-center gap-3 rounded-xl p-3 animate-in fade-in slide-in-from-bottom-1 duration-300">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-white/[0.03] text-ink-muted">
             <FileText className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
@@ -91,7 +104,7 @@ export default function UploadForm({ projectId }: { projectId: string }) {
           <button
             type="button"
             onClick={() => setFile(null)}
-            className="flex h-7 w-7 items-center justify-center rounded text-ink-muted transition-colors hover:bg-subtle hover:text-ink"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
             aria-label="Clear file"
           >
             <X className="h-4 w-4" />
@@ -110,7 +123,7 @@ export default function UploadForm({ projectId }: { projectId: string }) {
       </div>
 
       {err && (
-        <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <p role="alert" className="rounded-md border border-danger/25 bg-danger/10 px-3 py-2 text-xs text-[#ff8b8b]">
           {err}
         </p>
       )}

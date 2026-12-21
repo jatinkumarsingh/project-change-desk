@@ -65,7 +65,7 @@ export default async function DiffPage({
         title={
           <span>
             <span className="font-mono text-ink-muted">v{diff.oldVersion.versionNumber}</span>
-            <span className="mx-2 text-ink-subtle">→</span>
+            <span className="mx-3 text-ink-subtle">→</span>
             <span className="font-mono">v{diff.newVersion.versionNumber}</span>
           </span>
         }
@@ -89,9 +89,9 @@ export default async function DiffPage({
             </span>
             {diff.items.length > 0 && (
               <span className="inline-flex items-center gap-2 text-ink-muted">
-                <Dot color="#059669" /> {approvedCount} approved
-                <Dot color="#b91c1c" /> {rejectedCount} rejected
-                <Dot color="#a8a29e" /> {pendingCount} pending
+                <Dot color="var(--success)" /> {approvedCount} approved
+                <Dot color="var(--danger)" /> {rejectedCount} rejected
+                <Dot color="var(--warning)" /> {pendingCount} pending
               </span>
             )}
           </span>
@@ -99,7 +99,7 @@ export default async function DiffPage({
         breadcrumb={
           <Link
             href={`/projects/${projectId}`}
-            className="inline-flex items-center gap-1 hover:text-ink"
+            className="group inline-flex items-center gap-1 rounded-md py-1 pr-2 text-ink-muted transition-colors hover:text-ink"
           >
             <ChevronLeft className="h-3 w-3" />
             {diff.project.name}
@@ -108,7 +108,7 @@ export default async function DiffPage({
       />
 
       {diff.errorMessage && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-danger/25 bg-danger/10 px-3 py-2.5 text-xs text-[#ff8b8b]">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <div>
             <p className="font-medium">AI call failed</p>
@@ -135,7 +135,7 @@ export default async function DiffPage({
       <Section
         title={
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--brand)]" />
+            <Sparkles className="h-3.5 w-3.5 text-[var(--brand-ink)]" />
             Detected changes
           </span>
         }
@@ -154,10 +154,10 @@ export default async function DiffPage({
             return (
               <FadeInItem key={item.id}>
               <article
-                className="overflow-hidden rounded-md border border-border bg-surface shadow-card transition-all duration-250 hover:border-border-strong hover:shadow-pop"
+                className="surface-card overflow-hidden rounded-xl transition-colors duration-150 hover:border-border-strong"
               >
                 <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
-                  <span className="font-mono text-sm font-semibold text-ink">
+                  <span className="font-mono text-[13px] font-medium text-ink">
                     {item.field}
                   </span>
                   <StatusBadge status={item.status} />
@@ -180,7 +180,7 @@ export default async function DiffPage({
                   />
                 </div>
 
-                <div className="border-t border-border bg-subtle/60 px-4 py-2.5">
+                <div className="border-t border-border bg-white/[0.015] px-4 py-2.5">
                   <p className="text-xs text-ink-muted">
                     <span className="font-medium text-ink">Suggested action:</span>{" "}
                     {item.suggestedAction}
@@ -189,17 +189,17 @@ export default async function DiffPage({
 
                 {item.decisions.length > 0 && (
                   <div className="border-t border-border px-4 py-3">
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                    <p className="mb-2 text-[11px] font-medium text-ink-subtle">
                       Decision history
                     </p>
-                    <ul className="space-y-1">
+                    <ul className="space-y-1.5 border-l border-border pl-3">
                       {item.decisions.map((d) => (
                         <li key={d.id} className="flex items-start gap-2 text-xs">
                           <Badge
                             tone={d.decision === "APPROVED" ? "success" : "danger"}
                             dot
                           >
-                            {d.decision}
+                            {d.decision.charAt(0) + d.decision.slice(1).toLowerCase()}
                           </Badge>
                           <span className="text-ink-muted">
                             {d.reviewer.name} ·{" "}
@@ -242,15 +242,20 @@ function VersionCard({
   tone: "old" | "new";
 }) {
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+    <div className="surface-card overflow-hidden rounded-xl">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
-        <Badge tone={tone === "old" ? "neutral" : "brand"} className="font-mono normal-case tracking-normal">
+        <span className="flex gap-1" aria-hidden>
+          <span className="h-2 w-2 rounded-full bg-white/10" />
+          <span className="h-2 w-2 rounded-full bg-white/10" />
+          <span className="h-2 w-2 rounded-full bg-white/10" />
+        </span>
+        <Badge tone={tone === "old" ? "neutral" : "brand"} className="font-mono">
           v{version.versionNumber}
         </Badge>
         <span className="truncate text-xs text-ink-muted font-mono">{version.filename}</span>
         <FileText className="ml-auto h-3.5 w-3.5 shrink-0 text-ink-subtle" />
       </div>
-      <pre className="max-h-64 overflow-auto p-4 text-xs leading-relaxed text-ink font-mono whitespace-pre-wrap">
+      <pre className="max-h-72 overflow-auto whitespace-pre-wrap bg-black/20 p-4 font-mono text-xs leading-relaxed text-ink-muted">
         {version.content}
       </pre>
     </div>
@@ -269,26 +274,28 @@ function ValueCell({
   tone: "old" | "new";
 }) {
   return (
-    <div className="p-4">
-      <div className="mb-1.5 flex items-center gap-1.5">
-        <Badge tone={tone === "old" ? "neutral" : "brand"} className="font-mono normal-case tracking-normal">
+    <div className={cn("p-4", tone === "new" && "bg-[linear-gradient(180deg,var(--brand-soft),transparent_70%)]")}>
+      <div className="mb-2 flex items-center gap-1.5">
+        <Badge tone={tone === "old" ? "neutral" : "brand"} className="font-mono">
           {label}
         </Badge>
       </div>
       <p
         className={cn(
           "text-sm leading-snug",
-          tone === "old" ? "text-ink-muted line-through decoration-ink-subtle/50" : "font-semibold text-ink",
+          tone === "old" ? "text-ink-muted line-through decoration-ink-subtle/60" : "font-medium text-ink",
         )}
       >
         {value}
       </p>
-      <details className="group mt-2 text-[11px] text-ink-muted">
-        <summary className="inline-flex items-center gap-1 hover:text-ink">
-          <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
+      <details className="group mt-2.5 text-xs text-ink-muted">
+        <summary className="inline-flex items-center gap-1 transition-colors hover:text-ink">
+          <ChevronRight className="h-3 w-3 transition-transform duration-200 group-open:rotate-90" />
           Evidence
         </summary>
-        <p className="mt-1 rounded bg-subtle px-2 py-1.5 italic">&ldquo;{evidence}&rdquo;</p>
+        <blockquote className="mt-2 border-l-2 border-border-strong pl-3 italic leading-relaxed">
+          &ldquo;{evidence}&rdquo;
+        </blockquote>
       </details>
     </div>
   );

@@ -57,7 +57,7 @@ export default function OrgForm({ initial }: { initial: Initial }) {
         <Label htmlFor="brand">Primary brand colour</Label>
         <div className="flex items-center gap-2">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
             style={{ background: state.brandingPrimary }}
             aria-hidden
           >
@@ -67,7 +67,7 @@ export default function OrgForm({ initial }: { initial: Initial }) {
             id="brand"
             value={state.brandingPrimary}
             onChange={(e) => setState({ ...state, brandingPrimary: e.target.value })}
-            placeholder="#0f766e"
+            placeholder="#5e6ad2"
             className="font-mono"
           />
         </div>
@@ -83,13 +83,13 @@ export default function OrgForm({ initial }: { initial: Initial }) {
         />
       </div>
 
-      <div className="rounded-md border border-border bg-subtle/40 p-4">
+      <div className="rounded-xl border border-border bg-white/[0.02] p-4 transition-colors hover:border-border-strong">
         <label className="flex items-start gap-3 text-sm cursor-pointer">
           <input
             type="checkbox"
             checked={state.requireReviewer}
             onChange={(e) => setState({ ...state, requireReviewer: e.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-[var(--brand)]"
+            className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--brand)]"
           />
           <span>
             <span className="font-medium text-ink">Require reviewer approval</span>
@@ -122,12 +122,12 @@ export default function OrgForm({ initial }: { initial: Initial }) {
           {busy ? "Saving" : "Save settings"}
         </Button>
         {saved && (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+          <span role="status" className="inline-flex items-center gap-1 text-xs font-medium text-success animate-in fade-in zoom-in-95 duration-300">
             <Check className="h-3.5 w-3.5" />
             Saved
           </span>
         )}
-        {err && <span className="text-xs text-rose-600">{err}</span>}
+        {err && <span role="alert" className="text-xs text-[#ff8b8b]">{err}</span>}
       </div>
     </form>
   );

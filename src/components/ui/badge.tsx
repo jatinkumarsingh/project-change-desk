@@ -1,83 +1,59 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 
-type Tone =
-  | "neutral"
-  | "brand"
-  | "success"
-  | "danger"
-  | "warning"
-  | "info"
-  | "purple";
+type Tone = "neutral" | "brand" | "success" | "danger" | "warning" | "info" | "purple";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
   dot?: boolean;
+  pulse?: boolean;
 }
 
-const tones: Record<Tone, { text: string; bg: string; border: string; dot: string }> = {
-  neutral: {
-    text: "text-ink-muted",
-    bg: "bg-subtle",
-    border: "border-border",
-    dot: "bg-ink-subtle",
-  },
-  brand: {
-    text: "text-[var(--brand)]",
-    bg: "bg-[var(--brand-soft)]",
-    border: "border-[var(--brand-soft)]",
-    dot: "bg-[var(--brand)]",
-  },
-  success: {
-    text: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
-    dot: "bg-emerald-600",
-  },
-  danger: {
-    text: "text-rose-700",
-    bg: "bg-rose-50",
-    border: "border-rose-200",
-    dot: "bg-rose-600",
-  },
-  warning: {
-    text: "text-amber-700",
-    bg: "bg-amber-50",
-    border: "border-amber-200",
-    dot: "bg-amber-600",
-  },
-  info: {
-    text: "text-blue-700",
-    bg: "bg-blue-50",
-    border: "border-blue-200",
-    dot: "bg-blue-600",
-  },
-  purple: {
-    text: "text-violet-700",
-    bg: "bg-violet-50",
-    border: "border-violet-200",
-    dot: "bg-violet-600",
-  },
+const dots: Record<Tone, string> = {
+  neutral: "bg-ink-subtle",
+  brand: "bg-[var(--brand-ink)]",
+  success: "bg-success",
+  danger: "bg-danger",
+  warning: "bg-warning",
+  info: "bg-info",
+  purple: "bg-violet",
 };
 
-export function Badge({ tone = "neutral", dot, className, children, ...props }: BadgeProps) {
-  const t = tones[tone];
+const text: Record<Tone, string> = {
+  neutral: "text-ink-muted",
+  brand: "text-[var(--brand-ink)]",
+  success: "text-[#6fd3a0]",
+  danger: "text-[#ff8b8b]",
+  warning: "text-[#f6b47a]",
+  info: "text-[#86c3fd]",
+  purple: "text-[#c4b5fd]",
+};
+
+/** Linear-style label: hairline pill, coloured status dot, quiet text. */
+export function Badge({ tone = "neutral", dot, pulse, className, children, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-wider",
-        t.text,
-        t.bg,
-        t.border,
+        "inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-white/[0.03] px-2 text-[11px] font-medium leading-none",
+        text[tone],
         className,
       )}
       {...props}
     >
-      {dot && <span className={cn("h-1.5 w-1.5 rounded-full", t.dot)} />}
+      {dot && (
+        <span className="relative flex h-1.5 w-1.5">
+          {pulse && (
+            <span className={cn("absolute inset-0 animate-ping rounded-full opacity-60", dots[tone])} />
+          )}
+          <span className={cn("relative h-1.5 w-1.5 rounded-full", dots[tone])} />
+        </span>
+      )}
       {children}
     </span>
   );
 }
+
+const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 const CONFIDENCE_MAP: Record<string, Tone> = {
   CERTAIN: "success",
@@ -86,7 +62,7 @@ const CONFIDENCE_MAP: Record<string, Tone> = {
 };
 
 const STATUS_MAP: Record<string, Tone> = {
-  PENDING: "neutral",
+  PENDING: "warning",
   APPROVED: "success",
   REJECTED: "danger",
   PROCESSING: "info",
@@ -97,15 +73,15 @@ const STATUS_MAP: Record<string, Tone> = {
 export function ConfidenceBadge({ confidence }: { confidence: string }) {
   return (
     <Badge tone={CONFIDENCE_MAP[confidence] ?? "neutral"} dot>
-      {confidence}
+      {title(confidence)}
     </Badge>
   );
 }
 
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <Badge tone={STATUS_MAP[status] ?? "neutral"} dot>
-      {status}
+    <Badge tone={STATUS_MAP[status] ?? "neutral"} dot pulse={status === "PROCESSING" || status === "PENDING"}>
+      {title(status)}
     </Badge>
   );
 }
@@ -113,7 +89,7 @@ export function StatusBadge({ status }: { status: string }) {
 export function DeptBadge({ dept }: { dept: string }) {
   return (
     <Badge tone="purple" dot>
-      {dept}
+      {title(dept)}
     </Badge>
   );
 }

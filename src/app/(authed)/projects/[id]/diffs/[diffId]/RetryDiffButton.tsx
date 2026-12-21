@@ -32,7 +32,7 @@ export default function RetryDiffButton({ diffId }: { diffId: string }) {
       >
         {busy ? "Retrying" : "Retry AI comparison"}
       </Button>
-      {err && <span className="text-xs text-rose-600">{err}</span>}
+      {err && <span role="alert" className="text-xs text-[#ff8b8b]">{err}</span>}
     </div>
   );
 }

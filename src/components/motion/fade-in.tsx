@@ -5,10 +5,11 @@ import * as React from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** Blur-fade entrance (Linear's signature reveal). */
 export function FadeIn({
   children,
   delay = 0,
-  y = 10,
+  y = 8,
   className,
   ...props
 }: {
@@ -18,9 +19,9 @@ export function FadeIn({
 } & Omit<HTMLMotionProps<"div">, "ref">) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease }}
+      initial={{ opacity: 0, y, filter: "blur(6px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.6, delay, ease }}
       className={className}
       {...props}
     >
@@ -31,7 +32,7 @@ export function FadeIn({
 
 export function FadeInStagger({
   children,
-  stagger = 0.06,
+  stagger = 0.05,
   className,
   delay = 0,
 }: {
@@ -58,30 +59,28 @@ export function FadeInStagger({
 export function FadeInItem({
   children,
   className,
-  y = 12,
-  as: Component = motion.div,
+  y = 10,
 }: {
   children: React.ReactNode;
   className?: string;
   y?: number;
-  as?: any;
 }) {
   return (
-    <Component
+    <motion.div
       variants={{
-        hidden: { opacity: 0, y },
-        show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } },
+        hidden: { opacity: 0, y, filter: "blur(4px)" },
+        show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease } },
       }}
       className={className}
     >
       {children}
-    </Component>
+    </motion.div>
   );
 }
 
 export function RevealOnView({
   children,
-  y = 20,
+  y = 16,
   className,
 }: {
   children: React.ReactNode;
@@ -90,10 +89,10 @@ export function RevealOnView({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y, filter: "blur(6px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.55, ease }}
+      transition={{ duration: 0.6, ease }}
       className={className}
     >
       {children}
