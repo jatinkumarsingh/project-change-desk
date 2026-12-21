@@ -23,6 +23,7 @@ import {
   Clock,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { FadeInStagger, FadeInItem } from "@/components/motion/fade-in";
 
 export default async function DiffPage({
   params,
@@ -147,13 +148,13 @@ export default async function DiffPage({
             description="The two versions are identical as far as the AI could tell."
           />
         )}
-        <div className="space-y-3">
+        <FadeInStagger className="space-y-3" stagger={0.07}>
           {diff.items.map((item) => {
             const isPending = item.status === "PENDING";
             return (
+              <FadeInItem key={item.id}>
               <article
-                key={item.id}
-                className="overflow-hidden rounded-md border border-border bg-surface shadow-card"
+                className="overflow-hidden rounded-md border border-border bg-surface shadow-card transition-all duration-250 hover:border-border-strong hover:shadow-pop"
               >
                 <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
                   <span className="font-mono text-sm font-semibold text-ink">
@@ -224,9 +225,10 @@ export default async function DiffPage({
                   </div>
                 )}
               </article>
+              </FadeInItem>
             );
           })}
-        </div>
+        </FadeInStagger>
       </Section>
     </div>
   );

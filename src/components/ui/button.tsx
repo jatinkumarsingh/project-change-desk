@@ -12,27 +12,27 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const base =
-  "inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap " +
-  "transition-all duration-150 ease-premium select-none " +
+  "group inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap " +
+  "transition-all duration-250 ease-spring select-none " +
   "disabled:opacity-50 disabled:cursor-not-allowed " +
-  "focus-visible:outline-none";
+  "focus-visible:outline-none active:scale-[0.98]";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[var(--brand)] text-[var(--brand-fg)] shadow-card " +
-    "hover:brightness-110 active:brightness-95",
+    "bg-[var(--brand)] text-[var(--brand-fg)] shadow-card shadow-inner-sheen " +
+    "hover:shadow-[0_8px_26px_-6px_var(--brand-glow)] hover:brightness-110 active:brightness-95",
   secondary:
     "bg-surface text-ink border border-border " +
-    "hover:bg-subtle active:bg-[var(--border)]",
+    "hover:bg-subtle hover:border-border-strong active:bg-[var(--border)]",
   ghost:
     "bg-transparent text-ink-muted " +
     "hover:bg-subtle hover:text-ink active:bg-[var(--border)]",
   danger:
     "bg-danger text-white shadow-card " +
-    "hover:brightness-110 active:brightness-95",
+    "hover:brightness-110 hover:shadow-[0_8px_26px_-6px_rgba(185,28,28,0.4)] active:brightness-95",
   success:
     "bg-success text-white shadow-card " +
-    "hover:brightness-110 active:brightness-95",
+    "hover:brightness-110 hover:shadow-[0_8px_26px_-6px_rgba(5,150,105,0.4)] active:brightness-95",
 };
 
 const sizes: Record<Size, string> = {

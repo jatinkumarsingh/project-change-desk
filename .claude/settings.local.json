@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(npm show *)",
+      "Bash(python3 -c \"import sys,json; vs=[v for v in json.load\\(sys.stdin\\) if v.startswith\\('15.'\\)]; print\\(vs[-5:]\\)\")",
+      "Bash(python3 -c \"import sys,json; vs=[v for v in json.load\\(sys.stdin\\) if v.startswith\\('15.'\\) and 'canary' not in v and 'rc' not in v and 'beta' not in v and 'alpha' not in v]; print\\(vs[-10:]\\)\")",
+      "Bash(npm install *)",
+      "Bash(node *)",
+      "Bash(lsof -nP -iTCP:3000 -sTCP:LISTEN)",
+      "Bash(ps *)",
+      "Bash(kill 7376)",
+      "Bash(echo \"exitcode=$?\")",
+      "Bash(npx tsx *)",
+      "Bash(pkill -f \"next-server\")",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(lsof -nP -iTCP:3001 -sTCP:LISTEN)",
+      "Bash(npx prisma *)",
+      "Bash(npx next *)",
+      "Bash(npm i *)",
+      "Bash(neon --version)",
+      "Bash(neon --help)",
+      "Bash(neon init *)"
+    ]
+  }
+}

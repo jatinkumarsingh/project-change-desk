@@ -10,13 +10,15 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { getTheme } from "@/lib/theme";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { NavItems } from "@/components/layout/top-nav";
 
 export default async function AuthedLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  const [org, pendingCount, alertCount] = await Promise.all([
+  const [org, pendingCount, alertCount, theme] = await Promise.all([
     prisma.organisation.findUnique({
       where: { id: session.user.orgId },
       select: { name: true, slug: true, brandingPrimary: true },
@@ -28,20 +30,62 @@ export default async function AuthedLayout({ children }: { children: React.React
       },
     }),
     prisma.alert.count({ where: { orgId: session.user.orgId } }),
+    getTheme(),
   ]);
 
   const role = session.user.role;
 
+  const navItems = [
+    {
+      href: "/dashboard",
+      label: "Dashboard",
+      icon: <LayoutDashboard className="h-3.5 w-3.5" />,
+    },
+    ...(role === "REVIEWER" || role === "ADMIN"
+      ? [
+          {
+            href: "/review",
+            label: "Review",
+            icon: <ClipboardCheck className="h-3.5 w-3.5" />,
+            badge: pendingCount,
+          },
+        ]
+      : []),
+    {
+      href: "/approved",
+      label: "Approved",
+      icon: <CheckCircle2 className="h-3.5 w-3.5" />,
+    },
+    ...(role === "MARKETING" || role === "ADMIN"
+      ? [
+          {
+            href: "/alerts",
+            label: "Alerts",
+            icon: <Bell className="h-3.5 w-3.5" />,
+            badge: alertCount,
+          },
+        ]
+      : []),
+    ...(role === "ADMIN"
+      ? [
+          {
+            href: "/admin/org",
+            label: "Settings",
+            icon: <Settings className="h-3.5 w-3.5" />,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="min-h-screen">
-      {/* Sticky top nav */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border glass">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-5 px-6">
           {/* Brand */}
-          <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
+          <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0 group">
             <span
               aria-hidden
-              className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold text-white shadow-card"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold text-white shadow-[0_6px_18px_-4px_var(--brand-glow)] transition-transform duration-250 group-hover:scale-105"
               style={{ background: "var(--brand)" }}
             >
               {(org?.name ?? "P")[0]}
@@ -56,41 +100,11 @@ export default async function AuthedLayout({ children }: { children: React.React
             </span>
           </Link>
 
-          {/* Nav */}
-          <nav className="flex items-center gap-0.5">
-            <NavLink href="/dashboard" icon={<LayoutDashboard className="h-3.5 w-3.5" />}>
-              Dashboard
-            </NavLink>
-            {(role === "REVIEWER" || role === "ADMIN") && (
-              <NavLink
-                href="/review"
-                icon={<ClipboardCheck className="h-3.5 w-3.5" />}
-                badge={pendingCount > 0 ? pendingCount : undefined}
-              >
-                Review
-              </NavLink>
-            )}
-            <NavLink href="/approved" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
-              Approved
-            </NavLink>
-            {(role === "MARKETING" || role === "ADMIN") && (
-              <NavLink
-                href="/alerts"
-                icon={<Bell className="h-3.5 w-3.5" />}
-                badge={alertCount > 0 ? alertCount : undefined}
-              >
-                Alerts
-              </NavLink>
-            )}
-            {role === "ADMIN" && (
-              <NavLink href="/admin/org" icon={<Settings className="h-3.5 w-3.5" />}>
-                Settings
-              </NavLink>
-            )}
-          </nav>
+          <NavItems items={navItems} />
 
-          {/* Right side: user + sign out */}
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2.5">
+            <ThemeToggle theme={theme} />
+            <span className="hidden h-6 w-px bg-border sm:block" />
             <div className="hidden text-right sm:block">
               <p className="text-xs font-medium text-ink leading-none">{session.user.name}</p>
               <p className="mt-1 text-[10px] uppercase tracking-wider text-ink-subtle leading-none">
@@ -98,7 +112,7 @@ export default async function AuthedLayout({ children }: { children: React.React
               </p>
             </div>
             <div
-              className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white shadow-[0_4px_14px_-3px_var(--brand-glow)]"
               style={{ background: "var(--brand)" }}
               aria-hidden
             >
@@ -113,7 +127,7 @@ export default async function AuthedLayout({ children }: { children: React.React
               <button
                 type="submit"
                 aria-label="Sign out"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-subtle hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors duration-250 hover:bg-subtle hover:text-ink"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -124,36 +138,5 @@ export default async function AuthedLayout({ children }: { children: React.React
 
       <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
     </div>
-  );
-}
-
-function NavLink({
-  href,
-  icon,
-  badge,
-  children,
-}: {
-  href: string;
-  icon?: React.ReactNode;
-  badge?: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium",
-        "text-ink-muted transition-colors duration-150",
-        "hover:bg-subtle hover:text-ink",
-      )}
-    >
-      {icon}
-      <span>{children}</span>
-      {badge !== undefined && (
-        <span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand)] px-1 text-[10px] font-semibold text-white">
-          {badge}
-        </span>
-      )}
-    </Link>
   );
 }

@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 :root {
+  /* Light palette — stone-based with warm undertones */
   --brand: #0f766e;
   --brand-fg: #ffffff;
   --brand-soft: rgba(15, 118, 110, 0.08);
+  --brand-glow: rgba(15, 118, 110, 0.35);
 
   --bg: #fafaf9;
   --surface: #ffffff;
@@ -16,10 +18,32 @@
   --ink: #1c1917;
   --ink-muted: #57534e;
   --ink-subtle: #a8a29e;
+
+  --aurora-1: rgba(15, 118, 110, 0.18);
+  --aurora-2: rgba(37, 99, 235, 0.12);
+  --aurora-3: rgba(244, 114, 182, 0.10);
 }
 
-* {
-  border-color: var(--border);
+.dark {
+  /* Dark palette — Linear-esque near-black with cool accents */
+  --brand: #2dd4bf;
+  --brand-fg: #042f2e;
+  --brand-soft: rgba(45, 212, 191, 0.14);
+  --brand-glow: rgba(45, 212, 191, 0.4);
+
+  --bg: #0a0a0a;
+  --surface: #111113;
+  --subtle: #18181b;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --ink-subtle: #52525b;
+
+  --aurora-1: rgba(45, 212, 191, 0.22);
+  --aurora-2: rgba(99, 102, 241, 0.18);
+  --aurora-3: rgba(244, 114, 182, 0.12);
 }
 
 html {
@@ -30,20 +54,23 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
   letter-spacing: -0.005em;
+  transition: background-color 400ms ease, color 400ms ease;
 }
 
-/* Clean focus rings everywhere */
 :focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
   border-radius: 6px;
 }
 
-/* Keyboard-visible focus should look sharp but subtle */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -52,25 +79,25 @@ textarea:focus-visible {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
 }
 
-/* Subtle radial accent at the top of the page for premium feel */
+/* The persistent ambient radial glow */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(1200px 400px at 50% -200px, var(--brand-soft), transparent 70%);
+    radial-gradient(1400px 450px at 50% -240px, var(--brand-soft), transparent 70%),
+    radial-gradient(900px 400px at 100% 0%, var(--aurora-2), transparent 65%);
   z-index: 0;
+  opacity: 0.9;
 }
 
-/* Fine 1px separator helper */
 .hairline {
   background-color: var(--border);
   height: 1px;
   width: 100%;
 }
 
-/* Scrollbar polish on webkit */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -87,7 +114,6 @@ body::before {
   background: var(--ink-subtle);
 }
 
-/* Prose/content polish */
 pre {
   font-feature-settings: "liga" 0;
   tab-size: 2;
@@ -100,4 +126,71 @@ details > summary {
 }
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* Reusable utility: text-gradient brand */
+.text-gradient {
+  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-muted) 60%, var(--ink) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Reusable: glossy-chip (used on login, header pills) */
+.glass {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Subtle noise overlay for premium feel */
+.noise {
+  position: relative;
+}
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+}
+
+/* CSS animated gradient border (used for premium cards) */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.gradient-border {
+  position: relative;
+  isolation: isolate;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle),
+    var(--brand) 0%,
+    transparent 15%,
+    transparent 85%,
+    var(--brand) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: gradient-rotate 6s linear infinite;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  z-index: -1;
+}
+.gradient-border:hover::before,
+.gradient-border:focus-within::before {
+  opacity: 1;
 }

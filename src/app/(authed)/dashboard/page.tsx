@@ -14,7 +14,10 @@ import {
   FilePlus2,
   ArrowRight,
   Clock,
+  CheckCircle2,
 } from "lucide-react";
+import { FadeInStagger, FadeInItem } from "@/components/motion/fade-in";
+import { ProjectCard } from "./ProjectCard";
 
 export default async function Dashboard() {
   const session = await auth();
@@ -62,39 +65,47 @@ export default async function Dashboard() {
         description="Here's what's happening in your organisation today."
       />
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label="Projects"
-          value={projects.length}
-          hint={`${totalVersions} total versions`}
-          icon={<FolderOpen className="h-4 w-4" />}
-          tone="brand"
-        />
-        <Stat
-          label="Pending review"
-          value={pendingCount}
-          hint={pendingCount > 0 ? "Awaiting decision" : "All caught up"}
-          icon={<ClipboardCheck className="h-4 w-4" />}
-          tone={pendingCount > 0 ? "warning" : "neutral"}
-          href={canReview ? "/review" : undefined}
-        />
-        <Stat
-          label="Alerts"
-          value={alertCount}
-          hint={alertCount > 0 ? "Department notifications" : "No notifications"}
-          icon={<Bell className="h-4 w-4" />}
-          tone="neutral"
-          href={canSeeAlerts ? "/alerts" : undefined}
-        />
-        <Stat
-          label="Approved changes"
-          value={recentApprovals.length}
-          hint="Recent activity"
-          icon={<ArrowRight className="h-4 w-4" />}
-          tone="neutral"
-          href="/approved"
-        />
-      </div>
+      <FadeInStagger className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" stagger={0.06}>
+        <FadeInItem>
+          <Stat
+            label="Projects"
+            value={projects.length}
+            hint={`${totalVersions} total versions`}
+            icon={<FolderOpen className="h-4 w-4" />}
+            tone="brand"
+          />
+        </FadeInItem>
+        <FadeInItem>
+          <Stat
+            label="Pending review"
+            value={pendingCount}
+            hint={pendingCount > 0 ? "Awaiting decision" : "All caught up"}
+            icon={<ClipboardCheck className="h-4 w-4" />}
+            tone={pendingCount > 0 ? "warning" : "neutral"}
+            href={canReview ? "/review" : undefined}
+          />
+        </FadeInItem>
+        <FadeInItem>
+          <Stat
+            label="Alerts"
+            value={alertCount}
+            hint={alertCount > 0 ? "Department notifications" : "No notifications"}
+            icon={<Bell className="h-4 w-4" />}
+            tone="neutral"
+            href={canSeeAlerts ? "/alerts" : undefined}
+          />
+        </FadeInItem>
+        <FadeInItem>
+          <Stat
+            label="Approved"
+            value={recentApprovals.length}
+            hint="Recent activity"
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            tone="neutral"
+            href="/approved"
+          />
+        </FadeInItem>
+      </FadeInStagger>
 
       {canCreateProject && (
         <Section title="Create a project" description="Start tracking changes for a new project brief.">
@@ -102,7 +113,10 @@ export default async function Dashboard() {
         </Section>
       )}
 
-      <Section title="Projects" actions={<span className="text-xs text-ink-muted">{projects.length} total</span>}>
+      <Section
+        title="Projects"
+        actions={<span className="text-xs text-ink-muted">{projects.length} total</span>}
+      >
         {projects.length === 0 ? (
           <EmptyState
             icon={<FolderOpen className="h-5 w-5" />}
@@ -114,59 +128,42 @@ export default async function Dashboard() {
             }
           />
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <FadeInStagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" stagger={0.05}>
             {projects.map((p) => (
-              <Link
-                key={p.id}
-                href={`/projects/${p.id}`}
-                className="group block rounded-md border border-border bg-surface p-4 shadow-card transition-all hover:border-border-strong hover:shadow-pop"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold tracking-tight text-ink">
-                      {p.name}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-ink-subtle">
-                      Created {new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 translate-x-0 text-ink-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" />
-                </div>
-                <div className="mt-4 flex items-center gap-3 text-[11px] text-ink-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <FilePlus2 className="h-3 w-3" />
-                    {p._count.versions} version{p._count.versions === 1 ? "" : "s"}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {p._count.diffs} diff{p._count.diffs === 1 ? "" : "s"}
-                  </span>
-                  {p.versions[0] && (
-                    <Badge tone="brand" className="ml-auto">
-                      v{p.versions[0].versionNumber}
-                    </Badge>
-                  )}
-                </div>
-              </Link>
+              <FadeInItem key={p.id}>
+                <ProjectCard project={p} />
+              </FadeInItem>
             ))}
-          </div>
+          </FadeInStagger>
         )}
       </Section>
 
       {recentApprovals.length > 0 && (
-        <Section title="Recent approvals" actions={<Link href="/approved" className="text-xs font-medium text-[var(--brand)] hover:underline">View all →</Link>}>
-          <div className="divide-y divide-border rounded-md border border-border bg-surface shadow-card">
+        <Section
+          title="Recent approvals"
+          actions={
+            <Link
+              href="/approved"
+              className="text-xs font-medium text-[var(--brand)] hover:underline"
+            >
+              View all →
+            </Link>
+          }
+        >
+          <div className="divide-y divide-border rounded-md border border-border bg-surface shadow-card overflow-hidden">
             {recentApprovals.map((item) => (
               <Link
                 key={item.id}
                 href={`/projects/${item.diff.project.id}/diffs/${item.diff.id}`}
-                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-subtle"
+                className="group flex items-center gap-3 px-4 py-3 transition-colors duration-250 hover:bg-subtle"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-ink">
                     <span className="font-mono text-[11px] text-ink-muted">{item.field}</span>{" "}
                     <span className="text-ink-subtle">·</span>{" "}
-                    <span className="text-ink-muted line-through">{item.oldValue}</span>{" "}
+                    <span className="text-ink-muted line-through decoration-ink-subtle/50">
+                      {item.oldValue}
+                    </span>{" "}
                     <ArrowRight className="inline h-3 w-3 text-ink-subtle" />{" "}
                     <span className="font-medium">{item.newValue}</span>
                   </p>
@@ -174,7 +171,7 @@ export default async function Dashboard() {
                     {item.diff.project.name} · {item.affectedDepartment.toLowerCase()}
                   </p>
                 </div>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition-transform duration-250 group-hover:translate-x-0.5" />
               </Link>
             ))}
           </div>
