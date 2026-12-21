@@ -1,0 +1,150 @@
+// Prisma schema for Project Change Desk.
+// Datasource: PostgreSQL (recommended Neon serverless for both dev and prod).
+// The schema avoids Postgres-only types so the same model runs on any
+// PostgreSQL 14+ instance without extensions.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooled connection (Neon pgbouncer) — used for all runtime queries.
+  url       = env("DATABASE_URL")
+  // Direct connection — used by Prisma Migrate (shadow DB / introspection).
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model Organisation {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  brandingPrimary String   @default("#0f766e")
+  brandingLogoUrl String?
+  requireReviewer Boolean  @default(true)
+  minReviewers    Int      @default(1)
+  createdAt       DateTime @default(now())
+
+  users    User[]
+  projects Project[]
+  alerts   Alert[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String // DESIGNER | REVIEWER | MARKETING | ADMIN
+  department   String? // MARKETING | SALES | OPERATIONS | DESIGN | OTHER (for Marketing users)
+  orgId        String
+  createdAt    DateTime @default(now())
+
+  org       Organisation @relation(fields: [orgId], references: [id])
+  uploads   Version[]    @relation("UploadedBy")
+  decisions Decision[]
+
+  @@index([orgId])
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  createdAt DateTime @default(now())
+
+  org      Organisation @relation(fields: [orgId], references: [id])
+  versions Version[]
+  diffs    Diff[]
+
+  @@index([orgId])
+}
+
+model Version {
+  id            String   @id @default(cuid())
+  projectId     String
+  versionNumber Int
+  filename      String
+  mimeType      String
+  content       String
+  uploadedById  String
+  createdAt     DateTime @default(now())
+
+  project      Project @relation(fields: [projectId], references: [id])
+  uploadedBy   User    @relation("UploadedBy", fields: [uploadedById], references: [id])
+  diffsAsOld   Diff[]  @relation("OldVersion")
+  diffsAsNew   Diff[]  @relation("NewVersion")
+
+  @@unique([projectId, versionNumber])
+  @@index([projectId])
+}
+
+model Diff {
+  id            String    @id @default(cuid())
+  projectId     String
+  oldVersionId  String
+  newVersionId  String
+  status        String    @default("PENDING") // PENDING | PROCESSING | COMPLETE | FAILED
+  errorMessage  String?
+  rawAiResponse String? // JSON string
+  tokensUsed    Int?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  project    Project      @relation(fields: [projectId], references: [id])
+  oldVersion Version      @relation("OldVersion", fields: [oldVersionId], references: [id])
+  newVersion Version      @relation("NewVersion", fields: [newVersionId], references: [id])
+  items      ChangeItem[]
+
+  @@index([projectId, status])
+}
+
+model ChangeItem {
+  id                 String   @id @default(cuid())
+  diffId             String
+  field              String
+  oldValue           String
+  newValue           String
+  evidenceOld        String
+  evidenceNew        String
+  affectedDepartment String // MARKETING | SALES | OPERATIONS | DESIGN | OTHER
+  suggestedAction    String
+  confidence         String // CERTAIN | INFERRED | UNCERTAIN
+  status             String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt          DateTime @default(now())
+
+  diff      Diff       @relation(fields: [diffId], references: [id])
+  decisions Decision[]
+  alerts    Alert[]
+
+  @@index([diffId, status])
+}
+
+model Decision {
+  id           String   @id @default(cuid())
+  changeItemId String
+  reviewerId   String
+  decision     String // APPROVED | REJECTED
+  comment      String?
+  createdAt    DateTime @default(now())
+
+  changeItem ChangeItem @relation(fields: [changeItemId], references: [id])
+  reviewer   User       @relation(fields: [reviewerId], references: [id])
+
+  @@index([changeItemId])
+}
+
+model Alert {
+  id            String   @id @default(cuid())
+  orgId         String
+  department    String // MARKETING | SALES | OPERATIONS | DESIGN | OTHER
+  changeItemId  String
+  message       String
+  createdAt     DateTime @default(now())
+  readByUserIds String   @default("[]") // JSON array of user ids who read it
+
+  org        Organisation @relation(fields: [orgId], references: [id])
+  changeItem ChangeItem   @relation(fields: [changeItemId], references: [id])
+
+  @@index([orgId, department])
+}
